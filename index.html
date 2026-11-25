@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《令和七年度暗唱⑤》竹取物語 リアルタイム音声暗唱道場</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f6f3eb;
+            color: #2b2723;
+            background-image:
+                radial-gradient(rgba(184, 155, 94, 0.09) 1px, transparent 0),
+                radial-gradient(rgba(45, 76, 59, 0.05) 1px, transparent 0);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+
+        .font-mincho {
+            font-family: 'Shippori Mincho', serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #ede8dc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b89b5e;
+            border-radius: 4px;
+        }
+
+        @keyframes moonGlow {
+            0%, 100% { box-shadow: 0 0 28px rgba(246, 211, 101, 0.4), 0 0 56px rgba(246, 211, 101, 0.2); }
+            50% { box-shadow: 0 0 46px rgba(246, 211, 101, 0.7), 0 0 84px rgba(246, 211, 101, 0.35); }
+        }
+        .moon-glow {
+            animation: moonGlow 4s infinite ease-in-out;
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.85; }
+            70% { transform: scale(1.36); opacity: 0; }
+            100% { transform: scale(1.36); opacity: 0; }
+        }
+        .mic-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 9999px;
+            border: 2.5px solid #c53d43;
+            animation: pulseRing 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        @keyframes popReveal {
+            0% { transform: scale(0.86); opacity: 0; filter: blur(2px); }
+            65% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; filter: blur(0); }
+        }
+        .char-revealed {
+            animation: popReveal 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes rippleExpand {
+            0% { transform: scale(0.35); opacity: 0.9; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+        .ripple-ring {
+            position: absolute;
+            border-radius: 9999px;
+            border: 2px solid #d4bc7d;
+            pointer-events: none;
+            animation: rippleExpand 0.75s ease-out forwards;
+        }
+
+        @keyframes goldDustFloat {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--dx, 20px), var(--dy, -48px)) scale(0.2) rotate(160deg); opacity: 0; }
+        }
+        .gold-particle {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background: linear-gradient(135deg, #fff3b0, #d4a338);
+            box-shadow: 0 0 8px rgba(246, 211, 101, 0.85);
+            pointer-events: none;
+            z-index: 60;
+            animation: goldDustFloat 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        ruby rt {
+            font-size: 0.52em;
+            color: #6e655b;
+            letter-spacing: 0.02em;
+            user-select: none;
+        }
+        .matched-char ruby rt {
+            color: #2d5a42;
+        }
+
+        .pron-guide {
+            font-size: 0.5em;
+            color: #b53838;
+            font-weight: 700;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#d8c9a7] selection:text-[#2b2723]">
+
+    <!-- ヘッダー -->
+    <header class="relative overflow-hidden bg-gradient-to-r from-[#1e3528] via-[#274434] to-[#1a2e23] text-[#f6f3eb] shadow-lg border-b-2 border-[#b89b5e]">
+        <div class="absolute -right-8 -top-10 w-44 h-44 rounded-full bg-gradient-to-br from-[#fdf5c9] to-[#e6c367] opacity-20 blur-sm pointer-events-none"></div>
+        <div class="absolute right-8 top-4 w-16 h-16 rounded-full bg-gradient-to-br from-[#fff9db] to-[#f0d075] opacity-85 moon-glow pointer-events-none hidden sm:block"></div>
+
+        <svg class="absolute left-4 bottom-0 h-24 w-24 text-[#14241b] opacity-40 pointer-events-none" viewBox="0 0 100 100" fill="currentColor">
+            <rect x="15" y="0" width="6" height="100" />
+            <rect x="13" y="30" width="10" height="2" />
+            <rect x="13" y="70" width="10" height="2" />
+            <rect x="35" y="10" width="5" height="90" />
+            <rect x="33" y="45" width="9" height="2" />
+            <path d="M21 28 Q35 20 42 26 Q32 32 21 30 Z" />
+            <path d="M15 68 Q2 60 0 66 Q8 72 15 70 Z" />
+        </svg>
+
+        <div class="max-w-5xl mx-auto px-4 py-5 sm:py-6 relative z-10 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 text-center sm:text-left">
+                <div class="w-12 h-12 rounded-xl bg-[#b89b5e]/20 border border-[#b89b5e]/60 flex items-center justify-center text-[#f3d98b] shrink-0">
+                    <i data-lucide="scroll-text" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-xs tracking-[0.2em] text-[#d4bc7d] font-mincho">《令和七年度暗唱⑤》おぼえるのはこちらだけです（全12行）</p>
+                    <h1 class="text-2xl sm:text-3xl font-bold font-mincho tracking-wider text-white">
+                        竹取<ruby>物語<rt>ものがたり</rt></ruby> <span class="text-base sm:text-lg font-normal text-[#e5dec9]">音声暗唱道場</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- サウンド設定 & ステータス & ヘルプ -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <div class="flex items-center gap-1 bg-[#14241b]/75 border border-[#4a6b58] rounded-xl px-2.5 py-1.5 text-xs">
+                    <i data-lucide="music" class="w-3.5 h-3.5 text-[#f3d98b]"></i>
+                    <select id="soundStyleSelect" class="bg-transparent text-[#f6f3eb] font-medium focus:outline-none cursor-pointer">
+                        <option value="koto" class="bg-[#1e3528] text-white" selected>和風琴・鈴</option>
+                        <option value="chime" class="bg-[#1e3528] text-white">ピンポン音</option>
+                        <option value="mute" class="bg-[#1e3528] text-white">ミュート</option>
+                    </select>
+                    <button id="previewSoundBtn" type="button" class="ml-1 px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] text-[#f3d98b] font-bold transition">
+                        試聴
+                    </button>
+                </div>
+
+                <span id="speechSupportBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#14241b]/75 border border-[#4a6b58] text-[#c8e0d2]">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    音声認識 準備完了
+                </span>
+
+                <button id="openHelpBtn" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#f6f3eb] transition" title="使い方・ショートカット">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+        <!-- 音声認識非対応バナー -->
+        <div id="unsupportedWarning" class="hidden bg-amber-50 border-l-4 border-amber-600 p-4 rounded-r-xl shadow-sm">
+            <div class="flex items-start gap-3">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                <div class="text-sm text-amber-900">
+                    <p class="font-bold">お使いのブラウザは音声認識（Web Speech API）に完全対応していない可能性があります。</p>
+                    <p class="mt-1">Google Chrome、Microsoft Edge、Safari最新版をお試しいただくか、下部の<strong>「シミュレーション入力＆自動デモ再生」</strong>をご利用ください。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 自己ベスト＆達成状況サマリー -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-[#fcfaf5] rounded-2xl px-4 py-3 border border-[#dfd7c5] shadow-xs">
+                <span class="text-[11px] font-bold text-[#7a7064] block">連続コンボ</span>
+                <strong id="comboDisplay" class="text-xl font-extrabold font-mincho text-[#b53838]">0 連続</strong>
+            </div>
+            <div class="bg-[#fcfaf5] rounded-2xl px-4 py-3 border border-[#dfd7c5] shadow-xs">
+                <span class="text-[11px] font-bold text-[#7a7064] block">自己ベストタイム</span>
+                <strong id="bestTimeDisplay" class="text-xl font-mono font-bold text-[#2d5a42]">--:--</strong>
+            </div>
+            <div class="bg-[#fcfaf5] rounded-2xl px-4 py-3 border border-[#dfd7c5] shadow-xs">
+                <span class="text-[11px] font-bold text-[#7a7064] block">達成回数</span>
+                <strong id="clearCountDisplay" class="text-xl font-mincho font-bold text-[#2b2723]">0 回</strong>
+            </div>
+            <div class="bg-[#fcfaf5] rounded-2xl px-4 py-3 border border-[#dfd7c5] shadow-xs">
+                <span class="text-[11px] font-bold text-[#7a7064] block">苦手マーク（🔖）</span>
+                <strong id="weakCountDisplay" class="text-xl font-mincho font-bold text-[#785a18]">0 行</strong>
+            </div>
+        </section>
+
+        <!-- コントロールパネル -->
+        <section class="bg-[#fcfaf5] rounded-2xl p-4 sm:p-6 shadow-sm border border-[#dfd7c5] space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+
+                <!-- 1. 課題範囲・練習対象 -->
+                <div class="lg:col-span-5 space-y-1.5">
+                    <label for="scopeSelect" class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#5a5146]">
+                        <i data-lucide="book-open" class="w-4 h-4 text-[#2d5a42]"></i>
+                        練習する範囲を選ぶ
+                    </label>
+                    <div class="relative">
+                        <select id="scopeSelect" class="w-full appearance-none bg-[#f4efe4] border border-[#cbbda3] text-[#2b2723] font-mincho font-semibold rounded-xl px-4 py-2.5 pr-10 focus:outline-none focus:ring-2 focus:ring-[#2d5a42] transition cursor-pointer">
+                            <option value="all">《令和七年度暗唱⑤》全文（1〜12行）</option>
+                            <option value="firstHalf">前半（1〜6行：いまはむかし〜その竹の中に、）</option>
+                            <option value="secondHalf">後半（7〜12行：もと光る竹なむ〜いとうつくしうてゐたり。）</option>
+                            <option value="weak">苦手文節のみ集中練習（🔖）</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-[#6e655b] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- 2. 暗唱モード（3段階） -->
+                <div class="lg:col-span-7 space-y-1.5">
+                    <span class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#5a5146]">
+                        <i data-lucide="layers" class="w-4 h-4 text-[#b89b5e]"></i>
+                        暗唱の難易度（3段階モード）
+                    </span>
+                    <div class="grid grid-cols-3 gap-2 bg-[#efe9dc] p-1 rounded-xl border border-[#dfd6c3]">
+                        <button type="button" data-mode="practice" class="mode-btn py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-[#2d5a42] text-white shadow-sm">
+                            <i data-lucide="eye" class="w-4 h-4 hidden sm:inline"></i>
+                            <span>練習・全文</span>
+                        </button>
+                        <button type="button" data-mode="cloze" class="mode-btn py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-[#5a5146] hover:bg-white/60">
+                            <i data-lucide="puzzle" class="w-4 h-4 hidden sm:inline"></i>
+                            <span>虫食い暗唱</span>
+                        </button>
+                        <button type="button" data-mode="blind" class="mode-btn py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-[#5a5146] hover:bg-white/60">
+                            <i data-lucide="eye-off" class="w-4 h-4 hidden sm:inline"></i>
+                            <span>完全暗唱</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- サブツールバー -->
+            <div class="pt-4 border-t border-[#ebe3d3] flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="ttsBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#f4efe4] hover:bg-[#e8dfc9] text-[#2b2723] border border-[#cbbda3] text-xs sm:text-sm font-medium transition">
+                        <i data-lucide="volume-2" class="w-4 h-4 text-[#2d5a42]"></i>
+                        <span id="ttsBtnText">お手本を聴く</span>
+                    </button>
+                    <div class="flex items-center gap-1.5 bg-[#f4efe4] px-2.5 py-1.5 rounded-xl border border-[#dfd6c3] text-xs text-[#5a5146]">
+                        <span>速度</span>
+                        <select id="ttsRate" class="bg-transparent font-bold text-[#2b2723] focus:outline-none cursor-pointer">
+                            <option value="0.75">ゆっくり</option>
+                            <option value="0.95" selected>標準</option>
+                            <option value="1.15">速め</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="toggleFuriganaBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#2d5a42]/10 text-[#2d5a42] border border-[#2d5a42]/30 text-xs font-bold transition">
+                        <i data-lucide="type" class="w-3.5 h-3.5"></i>
+                        <span>ふりがな ON</span>
+                    </button>
+                    <button id="toggleWritingDirBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f4efe4] text-[#5a5146] border border-[#dfd6c3] text-xs font-bold hover:bg-[#e8dfc9] transition">
+                        <i data-lucide="align-justify" class="w-3.5 h-3.5"></i>
+                        <span>横書き</span>
+                    </button>
+                    <button id="toggleTranslationBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f4efe4] text-[#5a5146] border border-[#dfd6c3] text-xs font-bold hover:bg-[#e8dfc9] transition">
+                        <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+                        <span>現代語訳</span>
+                    </button>
+                    <button id="resetBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f4efe4] text-[#8c3b3b] border border-[#dfc3c3] text-xs font-bold hover:bg-[#faeaea] transition" title="最初からやり直す (R)">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>やり直す</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 進捗バー & ヒント群 -->
+        <section class="bg-[#fcfaf5] rounded-2xl px-5 py-4 shadow-sm border border-[#dfd7c5] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold tracking-wider text-[#5a5146]">暗唱達成度</span>
+                    <span id="progressPercent" class="text-lg font-extrabold font-mincho text-[#2d5a42]">0%</span>
+                    <span id="phraseCountLabel" class="text-xs text-[#7a7064]">(0 / 12 行)</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-[#5a5146]">
+                    <span class="flex items-center gap-1">
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-[#b89b5e]"></i>
+                        経過時間: <strong id="timerDisplay" class="font-mono text-sm text-[#2b2723]">00:00</strong>
+                    </span>
+                </div>
+            </div>
+
+            <!-- ヒントツールバー（虫食い・完全暗唱時やいつでも活用可能） -->
+            <div id="hintToolbar" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dashed border-[#e5dec9]">
+                <span class="text-[11px] text-[#6e655b] flex items-center gap-1">
+                    <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-[#b89b5e]"></i>
+                    詰まったときのヒント（<kbd class="px-1.5 py-0.5 bg-[#efe9dc] rounded border border-[#d6ccb8] text-[10px]">H</kbd>で次の文節をチラ見）
+                </span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="firstCharHintBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f4efe4] hover:bg-[#e8dfc9] text-[#4a433b] border border-[#cbbda3] text-xs font-bold transition">
+                        <span>一文字ヒント</span>
+                    </button>
+                    <button id="whisperHintBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#e8f0ec] hover:bg-[#d8e7df] text-[#234734] border border-[#9ec2ae] text-xs font-bold transition">
+                        <i data-lucide="ear" class="w-3.5 h-3.5"></i>
+                        <span>ささやきヒント</span>
+                    </button>
+                    <button id="peekHintBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f3e5c0] hover:bg-[#ebd59b] text-[#785a18] border border-[#d9be7a] text-xs font-bold transition">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>次の文節をチラ見</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ヒント表示エリア -->
+            <div id="hintBanner" class="hidden rounded-xl bg-[#fbf6e9] border border-[#e3cf9b] px-3.5 py-2 text-xs sm:text-sm text-[#5e4714] font-mincho"></div>
+
+            <div class="w-full h-3 bg-[#ebe4d5] rounded-full overflow-hidden p-0.5 border border-[#dcd3c0]">
+                <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-[#2d5a42] via-[#457d5e] to-[#b89b5e] transition-all duration-300 ease-out" style="width: 0%"></div>
+            </div>
+        </section>
+
+        <!-- メイン暗唱エリア（12行の和紙風テキストボード） -->
+        <section id="recitationBoard" class="relative bg-[#fffdf9] rounded-3xl p-5 sm:p-8 shadow-md border-2 border-[#d8ceb8] min-h-[320px] flex flex-col justify-between overflow-hidden">
+            <div class="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[#b89b5e]/60 rounded-tl-sm pointer-events-none"></div>
+            <div class="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#b89b5e]/60 rounded-tr-sm pointer-events-none"></div>
+            <div class="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-[#b89b5e]/60 rounded-bl-sm pointer-events-none"></div>
+            <div class="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[#b89b5e]/60 rounded-br-sm pointer-events-none"></div>
+
+            <div class="mb-5 pb-3 border-b border-dashed border-[#dfd6c3] flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 id="boardTitle" class="font-mincho text-lg sm:text-xl font-bold text-[#1e3528] tracking-wide">
+                        《令和七年度暗唱⑤》竹取物語（おぼえるのはこちらだけです）
+                    </h2>
+                    <p class="text-[11px] text-[#7a7064] mt-0.5">
+                        各行左端の「🔖」をクリックすると苦手マークを切り替えられます（ヒント使用・時間がかかった行は自動マーク）
+                    </p>
+                </div>
+                <span id="modeBadge" class="text-xs px-2.5 py-1 rounded-md bg-[#f4efe4] text-[#6e655b] font-medium border border-[#e0d7c5]">
+                    練習・全文モード
+                </span>
+            </div>
+
+            <!-- 12行テキスト描画領域 -->
+            <div id="textContainer" class="space-y-2.5 sm:space-y-3 font-mincho text-xl sm:text-2xl md:text-[26px] leading-[2.2] sm:leading-[2.35] tracking-wider text-[#2b2723] select-none">
+                <!-- JSで描画 -->
+            </div>
+
+            <!-- 現代語訳 -->
+            <div id="translationBox" class="hidden mt-7 pt-4 border-t border-[#e5dec9] bg-[#f8f5ed] px-4 sm:px-5 py-3.5 rounded-2xl">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-[#2d5a42] mb-1">
+                    <i data-lucide="book-marked" class="w-4 h-4"></i>
+                    <span>現代語訳（1〜12行）</span>
+                </div>
+                <p id="translationText" class="text-sm sm:text-base leading-relaxed text-[#4a433b]"></p>
+            </div>
+        </section>
+
+        <!-- 音声認識コントロール & リアルタイムログ & シミュレーション -->
+        <section class="bg-[#fcfaf5] rounded-2xl p-5 sm:p-6 shadow-sm border border-[#dfd7c5] flex flex-col items-center text-center space-y-4">
+
+            <div class="relative flex flex-col items-center">
+                <button id="micBtn" type="button" class="relative z-10 w-20 h-20 rounded-full bg-gradient-to-b from-[#2d5a42] to-[#1e3f2d] hover:from-[#35694d] hover:to-[#244a35] text-white shadow-lg flex flex-col items-center justify-center transition-transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-[#2d5a42]/30">
+                    <i id="micIcon" data-lucide="mic" class="w-8 h-8"></i>
+                </button>
+                <span id="micStatusLabel" class="mt-2.5 text-sm font-bold text-[#2d5a42]">
+                    ボタンを押して暗唱を開始（Spaceキーでも切替）
+                </span>
+                <p class="text-xs text-[#7a7064] mt-0.5">
+                    漢字変換や「つかひけり（い）」「なむ（ん）」「いひける（い）」「ゐたり」「とても美しかった」なども読み変換して照合します
+                </p>
+            </div>
+
+            <!-- リアルタイム認識モニター（生テキスト vs 正規化読み） -->
+            <div class="w-full max-w-2xl bg-[#f4efe4] rounded-xl p-3.5 border border-[#dfd6c3] text-left space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-bold text-[#5a5146]">
+                    <span class="flex items-center gap-1">
+                        <i data-lucide="audio-waveform" class="w-3.5 h-3.5 text-[#b89b5e]"></i>
+                        リアルタイム認識モニター（生テキスト）
+                    </span>
+                    <span id="matchConfidenceLabel" class="text-[11px] font-mono text-[#2d5a42]">待機中</span>
+                </div>
+                <div id="liveTranscript" class="min-h-[26px] text-sm sm:text-base font-medium text-[#2b2723] break-all bg-white/75 rounded-lg px-3 py-1.5 border border-[#e3dac8]">
+                    <span class="text-[#9e9486] text-xs italic">ここに音声認識の生の言葉が表示されます…</span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-0.5 text-xs">
+                    <span class="font-bold text-[#234734] shrink-0">判定用ひらがな読み：</span>
+                    <span id="normalizedDebug" class="font-mono text-xs text-[#2d5a42] bg-[#e8f0ec] px-2.5 py-1 rounded-md break-all flex-1">
+                        （まだ発話はありません）
+                    </span>
+                </div>
+            </div>
+
+            <!-- シミュレーション入力＆自動デモ再生 -->
+            <div class="w-full max-w-2xl pt-2">
+                <button id="toggleSimBtn" type="button" class="text-xs text-[#6e655b] hover:text-[#2b2723] underline decoration-dotted flex items-center justify-center gap-1 mx-auto">
+                    <i data-lucide="keyboard" class="w-3.5 h-3.5"></i>
+                    <span>マイクなしで試す（シミュレーション入力＆自動デモ再生）</span>
+                </button>
+                <div id="simPanel" class="hidden mt-3 p-3.5 bg-[#efe9dc] rounded-xl border border-[#d6ccb8] space-y-2.5 text-left">
+                    <p class="text-xs text-[#5a5146]">
+                        音声認識の代わりにテキスト送信・1行ずつ正解・自動デモ再生を試せます。
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="simInput" type="text" placeholder="例：よろづのことにつかいいけり" class="flex-1 bg-white border border-[#cbbda3] rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5a42]">
+                        <button id="simSendBtn" type="button" class="px-4 py-1.5 rounded-lg bg-[#2d5a42] hover:bg-[#234734] text-white text-xs font-bold transition shrink-0">
+                            送信して照合
+                        </button>
+                        <button id="simNextPhraseBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#b89b5e] hover:bg-[#a3874d] text-white text-xs font-bold transition shrink-0">
+                            次の1行を正解
+                        </button>
+                        <button id="autoDemoBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#785a18] hover:bg-[#5e4612] text-white text-xs font-bold transition shrink-0">
+                            自動デモ再生
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="py-5 text-center text-xs text-[#7a7064] border-t border-[#e5dec9] bg-[#f2ede2]">
+        <p class="font-mincho">《令和七年度暗唱⑤》竹取物語 ── ショートカット：[Space] マイク / [H] チラ見ヒント / [R] やり直し</p>
+    </footer>
+
+    <!-- 達成祝福モーダル -->
+    <div id="completionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div class="relative bg-gradient-to-b from-[#1e3528] to-[#13221a] text-[#f6f3eb] border-2 border-[#d4bc7d] rounded-3xl max-w-md w-full p-7 sm:p-8 text-center shadow-2xl overflow-hidden">
+            <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-[#fffbe6] via-[#f6d365] to-[#d4a338] moon-glow flex items-center justify-center text-[#1e3528]">
+                <i data-lucide="award" class="w-12 h-12"></i>
+            </div>
+
+            <p class="text-xs tracking-[0.3em] text-[#e6c875] font-mincho mb-1">見事なり！</p>
+            <h3 class="text-2xl sm:text-3xl font-bold font-mincho text-white mb-2">暗唱 達成</h3>
+            <p id="completionScopeName" class="text-sm text-[#c8e0d2] mb-6">《令和七年度暗唱⑤》全文（1〜12行）</p>
+
+            <div class="grid grid-cols-2 gap-3 bg-white/10 rounded-2xl p-4 mb-6 border border-white/15">
+                <div>
+                    <span class="block text-[11px] text-[#d4bc7d]">所要時間</span>
+                    <strong id="finalTime" class="text-xl font-mono text-white">00:00</strong>
+                </div>
+                <div>
+                    <span class="block text-[11px] text-[#d4bc7d]">挑戦モード</span>
+                    <strong id="finalMode" class="text-sm font-mincho text-white">完全暗唱</strong>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button id="nextLevelBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#d4bc7d] to-[#b89b5e] hover:from-[#e0c98b] hover:to-[#c4a668] text-[#1a2b21] font-bold text-sm shadow-md transition">
+                    次の難易度へ挑戦
+                </button>
+                <button id="closeModalBtn" type="button" class="py-3 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-medium text-sm transition">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 使い方モーダル -->
+    <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-[#fcfaf5] border border-[#cbbda3] rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-[#e5dec9] pb-3">
+                <h3 class="font-mincho text-xl font-bold text-[#1e3528] flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-[#b89b5e]"></i>
+                    使い方・ショートカット案内
+                </h3>
+                <button id="closeHelpBtn" type="button" class="p-1.5 rounded-lg hover:bg-[#efe9dc] text-[#5a5146]">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-2.5 text-sm text-[#3d3730] leading-relaxed">
+                <p><strong>1. 対象範囲：</strong>画像《令和七年度暗唱⑤》の「いまはむかし、」から「いとうつくしうてゐたり。」までの12行を完全収録しています。</p>
+                <p><strong>2. 発音ガイド：</strong>「つかひけり」の「ひ→い」、「なむ→ん」、「いひける→い」など、歴史的仮名遣いと現代発音の対応を表示・自動照合します。</p>
+                <p><strong>3. 便利機能：</strong>一文字ヒント・ささやきヒント・次の文節をチラ見、苦手文節（🔖）の自動/手動マークと集中練習、和風琴・鈴サウンド切替を備えています。</p>
+                <p><strong>4. ショートカット：</strong><br>
+                ・<kbd class="px-1.5 py-0.5 bg-[#efe9dc] rounded border border-[#cbbda3] text-xs">Space</kbd>：マイク開始/停止<br>
+                ・<kbd class="px-1.5 py-0.5 bg-[#efe9dc] rounded border border-[#cbbda3] text-xs">H</kbd>：次の文節をチラ見<br>
+                ・<kbd class="px-1.5 py-0.5 bg-[#efe9dc] rounded border border-[#cbbda3] text-xs">R</kbd>：最初からやり直す</p>
+            </div>
+            <div class="pt-2 text-right">
+                <button id="startFromHelpBtn" type="button" class="px-5 py-2 rounded-xl bg-[#2d5a42] text-white text-sm font-bold hover:bg-[#234734] transition">
+                    暗唱を始める
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 《令和七年度暗唱⑤》竹取物語（全12行データ）
+        // ==========================================
+        const ALL_LINES = [
+            {
+                id: 1,
+                tokens: [{ t: "いまはむかし、" }],
+                reading: "いまはむかし",
+                cloze: false
+            },
+            {
+                id: 2,
+                tokens: [
+                    { t: "たけとりの" },
+                    { t: "翁", r: "おきな" },
+                    { t: "といふものありけり。" }
+                ],
+                reading: "たけとりのおきなといふものありけり",
+                cloze: true
+            },
+            {
+                id: 3,
+                tokens: [
+                    { t: "野山", r: "のやま" },
+                    { t: "にまじりて" },
+                    { t: "竹", r: "たけ" },
+                    { t: "をとりつつ、" }
+                ],
+                reading: "のやまにまじりてたけをとりつつ",
+                cloze: false
+            },
+            {
+                id: 4,
+                tokens: [
+                    { t: "よろづのことにつか" },
+                    { t: "ひ", pron: "い" },
+                    { t: "けり。" }
+                ],
+                reading: "よろづのことにつかいけり",
+                cloze: true
+            },
+            {
+                id: 5,
+                tokens: [
+                    { t: "名", r: "な" },
+                    { t: "をば、さぬきのみやつことなむ" },
+                    { t: "（ん）", guideOnly: true },
+                    { t: "いひける" },
+                    { t: "（い）", guideOnly: true },
+                    { t: "。" }
+                ],
+                reading: "なをばさぬきのみやつことなんいいける",
+                cloze: true
+            },
+            {
+                id: 6,
+                tokens: [
+                    { t: "その" },
+                    { t: "竹", r: "たけ" },
+                    { t: "の" },
+                    { t: "中", r: "なか" },
+                    { t: "に、" }
+                ],
+                reading: "そのたけのなかに",
+                cloze: false
+            },
+            {
+                id: 7,
+                tokens: [
+                    { t: "もと" },
+                    { t: "光", r: "ひか" },
+                    { t: "る" },
+                    { t: "竹", r: "たけ" },
+                    { t: "なむ" },
+                    { t: "（ん）", guideOnly: true },
+                    { t: "一すぢ" },
+                    { t: "（ひとすじ）", guideOnly: true },
+                    { t: "ありける。" }
+                ],
+                reading: "もとひかるたけなんひとすじありける",
+                cloze: true
+            },
+            {
+                id: 8,
+                tokens: [
+                    { t: "あやしがりて、寄りて" },
+                    { t: "（よ）", guideOnly: true },
+                    { t: "見", r: "み" },
+                    { t: "るに、" }
+                ],
+                reading: "あやしがりてよりてみるに",
+                cloze: false
+            },
+            {
+                id: 9,
+                tokens: [
+                    { t: "筒", r: "つつ" },
+                    { t: "の" },
+                    { t: "中", r: "なか" },
+                    { t: "光", r: "ひか" },
+                    { t: "りたり。" }
+                ],
+                reading: "つつのなかひかりたり",
+                cloze: true
+            },
+            {
+                id: 10,
+                tokens: [
+                    { t: "それを見", r: "み" },
+                    { t: "れば、" }
+                ],
+                reading: "それをみれば",
+                cloze: false
+            },
+            {
+                id: 11,
+                tokens: [
+                    { t: "三寸", r: "さんすん" },
+                    { t: "ばかりなる" },
+                    { t: "人", r: "ひと" },
+                    { t: "、" }
+                ],
+                reading: "さんずんばかりなるひと",
+                cloze: true
+            },
+            {
+                id: 12,
+                tokens: [
+                    { t: "いとうつくしうてゐたり。" }
+                ],
+                reading: "いとうつくしうていたリ",
+                cloze: true
+            }
+        ];
+
+        const MODERN_TRANSLATION =
+            "今ではもう昔のことだが、竹取の翁という者がいた。野山に分け入っては竹を取っては、いろいろなことに使っていた。名前を、さぬきの造と言った。その竹の中に、根元が光る竹が一本あった。不思議に思って、近寄って見ると、筒の中が光っている。それを見ると、三寸（約9センチ）ほどの大きさの人が、とても可愛らしい様子で座っていた。";
+
+        // ==========================================
+        // 2. 状態管理・永続化データ
+        // ==========================================
+        const STORAGE_KEY = 'taketori_reiwa7_recitation_v1';
+
+        const persistentData = loadPersistentData();
+
+        const state = {
+            scope: 'all', // 'all' | 'firstHalf' | 'secondHalf' | 'weak'
+            mode: 'practice', // 'practice' | 'cloze' | 'blind'
+            soundStyle: persistentData.soundStyle || 'koto', // 'koto' | 'chime' | 'mute'
+            showFurigana: true,
+            verticalWriting: false,
+            showTranslation: false,
+            isListening: false,
+            matchedLineIndex: 0,
+            matchedCharProgress: 0,
+            hintedLineIndex: -1,
+            firstCharRevealed: false,
+            usedHintOnCurrentLine: false,
+            lineStartTimeMs: Date.now(),
+            combo: 0,
+            timerSeconds: 0,
+            timerInterval: null,
+            isCompleted: false,
+            demoTimer: null,
+            recognition: null,
+            audioCtx: null
+        };
+
+        function loadPersistentData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    return { bestTimeSec: null, clearCount: 0, weakLineIds: [], soundStyle: 'koto' };
+                }
+                const parsed = JSON.parse(raw);
+                return {
+                    bestTimeSec: typeof parsed.bestTimeSec === 'number' ? parsed.bestTimeSec : null,
+                    clearCount: typeof parsed.clearCount === 'number' ? parsed.clearCount : 0,
+                    weakLineIds: Array.isArray(parsed.weakLineIds) ? parsed.weakLineIds : [],
+                    soundStyle: parsed.soundStyle || 'koto'
+                };
+            } catch (err) {
+                console.warn('Failed to load saved state:', err);
+                return { bestTimeSec: null, clearCount: 0, weakLineIds: [], soundStyle: 'koto' };
+            }
+        }
+
+        function savePersistentData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    bestTimeSec: persistentData.bestTimeSec,
+                    clearCount: persistentData.clearCount,
+                    weakLineIds: persistentData.weakLineIds,
+                    soundStyle: state.soundStyle
+                }));
+            } catch (err) {
+                console.warn('Failed to save state:', err);
+            }
+        }
+
+        function getActiveLines() {
+            if (state.scope === 'firstHalf') {
+                return ALL_LINES.slice(0, 6);
+            }
+            if (state.scope === 'secondHalf') {
+                return ALL_LINES.slice(6, 12);
+            }
+            if (state.scope === 'weak') {
+                const weakLines = ALL_LINES.filter(l => persistentData.weakLineIds.includes(l.id));
+                return weakLines.length > 0 ? weakLines : ALL_LINES;
+            }
+            return ALL_LINES;
+        }
+
+        // ==========================================
+        // 4. 日本語・漢字・現代語→ひらがな読み 正規化＆類似度照合
+        // ==========================================
+        function normalizeJapanese(str) {
+            if (!str) return "";
+            let s = String(str);
+
+            // カタカナ→ひらがな
+            s = s.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+
+            // 現代語訳・漢字・同音異義語・口語表現を古文/読み仮名ベースへ変換
+            const replacements = [
+                // 現代語→読み仮名（例：「とても美しかった」「綺麗だった」→「いとうつくしうていた」）
+                [/とても美しかった/g, "いとうつくしうていた"],
+                [/とてもきれいだった/g, "いとうつくしうていた"],
+                [/とっても美しかった/g, "いとうつくしうていた"],
+                [/とってもきれいだった/g, "いとうつくしうていた"],
+                [/可愛らしかった/g, "いとうつくしうていた"],
+                [/かわいらしかった/g, "いとうつくしうていた"],
+                [/うつくしかった/g, "いとうつくしうていた"],
+                [/うつくしゅうて/g, "うつくしうて"],
+                [/うつくしくて/g, "うつくしうて"],
+                [/いとうつくしうて/g, "いとうつくしうて"],
+                [/いとうつくしくて/g, "いとうつくしうて"],
+                [/いとうつくしゅうて/g, "いとうつくしうて"],
+                [/ゐたり/g, "いたり"],
+                [/居たり/g, "いたり"],
+                [/いた/g, "いたり"],
+
+                // 1〜12行の漢字・同音異義語・送り仮名揺れ
+                [/今は昔/g, "いまはむかし"],
+                [/今昔/g, "いまはむかし"],
+                [/竹取の翁/g, "たけとりのおきな"],
+                [/竹取/g, "たけとり"],
+                [/翁/g, "おきな"],
+                [/という者がありけり/g, "といふものありけり"],
+                [/というものがおりました/g, "といふものありけり"],
+                [/ありけり/g, "ありけり"],
+
+                [/野山に混じって/g, "のやまにまじりて"],
+                [/野山に交じって/g, "のやまにまじりて"],
+                [/野山にまじって/g, "のやまにまじりて"],
+                [/野山に交じりて/g, "のやまにまじりて"],
+                [/野山/g, "のやま"],
+                [/混じって/g, "まじりて"],
+                [/交じって/g, "まじりて"],
+                [/混じりて/g, "まじりて"],
+                [/交じりて/g, "まじりて"],
+                [/まじって/g, "まじりて"],
+                [/竹を取って/g, "たけをとりつつ"],
+                [/竹を取りつつ/g, "たけをとりつつ"],
+                [/竹をとって/g, "たけをとりつつ"],
+                [/竹/g, "たけ"],
+                [/取って/g, "とりつつ"],
+                [/取りつつ/g, "とりつつ"],
+                [/とりつつ/g, "とりつつ"],
+
+                [/よろづのことにつかひけり/g, "よろづのことにつかいけり"],
+                [/よろずのことにつかいけり/g, "よろづのことにつかいけり"],
+                [/よろずのことに使いけり/g, "よろづのことにつかいけり"],
+                [/よろづのことに使ひけり/g, "よろづのことにつかいけり"],
+                [/よろずのことに使った/g, "よろづのことにつかいけり"],
+                [/よろづのことに使った/g, "よろづのことにつかいけり"],
+                [/よろず/g, "よろづ"],
+                [/使ひけり/g, "つかいけり"],
+                [/使いけり/g, "つかいけり"],
+                [/使った/g, "つかいけり"],
+                [/使ひ/g, "つかい"],
+                [/使い/g, "つかい"],
+                [/使う/g, "つかい"],
+
+                [/名をば/g, "なをば"],
+                [/名をは/g, "なをば"],
+                [/名/g, "な"],
+                [/さぬきのみやつこ/g, "さぬきのみやつこ"],
+                [/讃岐の造/g, "さぬきのみやつこ"],
+                [/讃岐のみやつこ/g, "さぬきのみやつこ"],
+                [/造/g, "みやつこ"],
+                [/いひける/g, "いいける"],
+                [/言ひける/g, "いいける"],
+                [/言いける/g, "いいける"],
+                [/言った/g, "いいける"],
+                [/いふ/g, "いう"],
+                [/言ふ/g, "いう"],
+                [/言う/g, "いう"],
+
+                [/その竹の中に/g, "そのたけのなかに"],
+                [/その竹の中/g, "そのたけのなかに"],
+                [/中/g, "なか"],
+
+                [/もと光る竹/g, "もとひかるたけ"],
+                [/元光る竹/g, "もとひかるたけ"],
+                [/光る/g, "ひかる"],
+                [/一すぢありける/g, "ひとすじありける"],
+                [/ひとすじありける/g, "ひとすじありける"],
+                [/一筋ありける/g, "ひとすじありける"],
+                [/一本あった/g, "ひとすじありける"],
+                [/一すぢ/g, "ひとすじ"],
+                [/一筋/g, "ひとすじ"],
+
+                [/あやしがりて/g, "あやしがりて"],
+                [/怪しがりて/g, "あやしがりて"],
+                [/寄りて見るに/g, "よりてみるに"],
+                [/寄って見るに/g, "よりてみるに"],
+                [/よって見るに/g, "よりてみるに"],
+                [/寄りて/g, "よりて"],
+                [/寄って/g, "よりて"],
+                [/見るに/g, "みるに"],
+                [/見れば/g, "みれば"],
+                [/見る/g, "みる"],
+
+                [/筒の中光りたり/g, "つつのなかひかりたり"],
+                [/筒の中が光っている/g, "つつのなかひかりたり"],
+                [/筒の中光っていた/g, "つつのなかひかりたり"],
+                [/筒/g, "つつ"],
+                [/光りたり/g, "ひかりたり"],
+                [/光り/g, "ひかり"],
+
+                [/それを見れば/g, "それをみれば"],
+                [/それを見たら/g, "それをみれば"],
+
+                [/三寸ばかりなる人/g, "さんずんばかりなるひと"],
+                [/3寸ばかりなる人/g, "さんずんばかりなるひと"],
+                [/三寸/g, "さんずん"],
+                [/3寸/g, "さんずん"],
+                [/ばかり/g, "ばかり"],
+                [/人/g, "ひと"]
+            ];
+
+            for (const [regex, target] of replacements) {
+                s = s.replace(regex, target);
+            }
+
+            // 句読点・括弧・空白・記号除去
+            s = s.replace(/[、。・「」『』（）\(\)！？\s　,.!?・…ー〜~]/g, "");
+
+            // 歴史的仮名遣い・発音揺れの統一
+            s = s
+                .replace(/ゐ/g, "い")
+                .replace(/ゑ/g, "え")
+                .replace(/を/g, "お")
+                .replace(/なむ/g, "なん")
+                .replace(/つかひ/g, "つかい")
+                .replace(/いひ/g, "いい")
+                .replace(/いふ/g, "いう")
+                .replace(/うつくしゅう/g, "うつくしう")
+                .replace(/ず/g, "す")
+                .replace(/ぢ/g, "じ")
+                .replace(/づ/g, "ず");
+
+            return s;
+        }
+
+        function levenshteinDistance(a, b) {
+            const m = a.length;
+            const n = b.length;
+            if (m === 0) return n;
+            if (n === 0) return m;
+            const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+            for (let i = 0; i <= m; i++) dp[i][0] = i;
+            for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(
+                        dp[i - 1][j] + 1,
+                        dp[i][j - 1] + 1,
+                        dp[i - 1][j - 1] + cost
+                    );
+                }
+            }
+            return dp[m][n];
+        }
+
+        function evaluateLineMatch(normalizedSpoken, targetReading) {
+            if (!normalizedSpoken || !targetReading) {
+                return { matched: false, partialChars: 0, ratio: 0 };
+            }
+
+            // 1. 直接包含一致
+            if (normalizedSpoken.includes(targetReading)) {
+                return { matched: true, partialChars: targetReading.length, ratio: 1 };
+            }
+
+            // 2. スライディングウィンドウによる類似度／文字カバー率判定
+            const tLen = targetReading.length;
+            let bestRatio = 0;
+            let bestPartial = 0;
+
+            const minWin = Math.max(2, Math.floor(tLen * 0.65));
+            const maxWin = Math.min(normalizedSpoken.length, tLen + 4);
+
+            if (normalizedSpoken.length >= minWin) {
+                for (let start = 0; start <= normalizedSpoken.length - minWin; start++) {
+                    for (let win = minWin; win <= maxWin; win++) {
+                        if (start + win > normalizedSpoken.length) break;
+                        const slice = normalizedSpoken.slice(start, start + win);
+                        const dist = levenshteinDistance(slice, targetReading);
+                        const sim = Math.max(0, 1 - dist / Math.max(tLen, slice.length));
+                        if (sim > bestRatio) {
+                            bestRatio = sim;
+                        }
+                    }
+                }
+            } else {
+                const dist = levenshteinDistance(normalizedSpoken, targetReading);
+                bestRatio = Math.max(0, 1 - dist / Math.max(tLen, normalizedSpoken.length));
+            }
+
+            // 短い文節は0.72以上、長い文節は0.65以上で許容
+            const threshold = tLen <= 7 ? 0.72 : 0.65;
+            if (bestRatio >= threshold) {
+                return { matched: true, partialChars: tLen, ratio: bestRatio };
+            }
+
+            // 3. 部分一致（先頭〜途中まで読んでいる段階のハイライト）
+            for (let len = Math.min(tLen - 1, normalizedSpoken.length); len >= 2; len--) {
+                const prefix = targetReading.slice(0, len);
+                if (normalizedSpoken.endsWith(prefix) || normalizedSpoken.includes(prefix)) {
+                    bestPartial = Math.max(bestPartial, len);
+                    break;
+                }
+            }
+
+            return { matched: false, partialChars: bestPartial, ratio: bestRatio };
+        }
+
+        // ==========================================
+        // 3. 和風サウンド合成（Web Audio API）＆視覚効果
+        // ==========================================
+        function ensureAudioContext() {
+            if (!state.audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    state.audioCtx = new AudioCtx();
+                }
+            }
+            if (state.audioCtx && state.audioCtx.state === 'suspended') {
+                state.audioCtx.resume().catch(() => {});
+            }
+            return state.audioCtx;
+        }
+
+        // ヨナ抜き音階（和風ペンタトニック：D, E, G, A, B, D5, E5, G5）
+        const YONA_NUKI_FREQS = [293.66, 329.63, 392.00, 440.00, 493.88, 587.33, 659.25, 783.99];
+
+        function playCorrectSound(comboCount = 1) {
+            if (state.soundStyle === 'mute') return;
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+            const noteIndex = Math.min(Math.max(0, comboCount - 1), YONA_NUKI_FREQS.length - 1);
+            const freq = YONA_NUKI_FREQS[noteIndex];
+
+            if (state.soundStyle === 'chime') {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq * 1.25, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.14);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.18, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.48);
+                return;
+            }
+
+            // 和風琴・鈴音色（撥弦＋倍音鈴）
+            const kotoOsc = ctx.createOscillator();
+            const kotoGain = ctx.createGain();
+            kotoOsc.type = 'triangle';
+            kotoOsc.frequency.setValueAtTime(freq * 1.015, now);
+            kotoOsc.frequency.exponentialRampToValueAtTime(freq, now + 0.04);
+
+            kotoGain.gain.setValueAtTime(0.001, now);
+            kotoGain.gain.linearRampToValueAtTime(0.2, now + 0.015);
+            kotoGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+            kotoOsc.connect(kotoGain);
+            kotoGain.connect(ctx.destination);
+            kotoOsc.start(now);
+            kotoOsc.stop(now + 0.68);
+
+            // 澄んだ鈴の倍音
+            const bellOsc = ctx.createOscillator();
+            const bellGain = ctx.createGain();
+            bellOsc.type = 'sine';
+            bellOsc.frequency.setValueAtTime(freq * 2, now);
+
+            bellGain.gain.setValueAtTime(0.001, now);
+            bellGain.gain.linearRampToValueAtTime(0.07, now + 0.01);
+            bellGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.5);
+
+            bellOsc.connect(bellGain);
+            bellGain.connect(ctx.destination);
+            bellOsc.start(now);
+            bellOsc.stop(now + 0.52);
+        }
+
+        function playCompletionFanfare() {
+            if (state.soundStyle === 'mute') return;
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+
+            const chord = [293.66, 392.00, 440.00, 587.33, 783.99];
+            chord.forEach((freq, idx) => {
+                const startTime = ctx.currentTime + idx * 0.11;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = state.soundStyle === 'chime' ? 'sine' : 'triangle';
+                osc.frequency.setValueAtTime(freq, startTime);
+
+                gain.gain.setValueAtTime(0.001, startTime);
+                gain.gain.linearRampToValueAtTime(0.16, startTime + 0.025);
+                gain.gain.exponentialRampToValueAtTime(0.0008, startTime + 1.1);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 1.15);
+            });
+        }
+
+        function spawnCorrectEffects(targetEl) {
+            if (!targetEl) return;
+            const rect = targetEl.getBoundingClientRect();
+
+            // 波紋エフェクト
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple-ring';
+            ripple.style.left = `${rect.left + rect.width / 2 - 24}px`;
+            ripple.style.top = `${rect.top + rect.height / 2 - 24}px`;
+            ripple.style.width = '48px';
+            ripple.style.height = '48px';
+            ripple.style.position = 'fixed';
+            ripple.style.zIndex = '55';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 800);
+
+            // 金粉パーティクル
+            for (let i = 0; i < 8; i++) {
+                const dust = document.createElement('span');
+                dust.className = 'gold-particle';
+                const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.3 - 0.15);
+                const dist = 28 + Math.random() * 26;
+                dust.style.left = `${rect.left + rect.width / 2}px`;
+                dust.style.top = `${rect.top + rect.height / 2}px`;
+                dust.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+                dust.style.setProperty('--dy', `${Math.sin(angle) * dist - 16}px`);
+                document.body.appendChild(dust);
+                setTimeout(() => dust.remove(), 900);
+            }
+        }
+
+        // ==========================================
+        // 4. 日本語・歴史的仮名遣い 正規化エンジン
+        // ==========================================
+        function normalizeJapanese(str) {
+            if (!str) return "";
+            let s = String(str);
+
+            // カタカナ→ひらがな
+            s = s.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+
+            // 音声認識が返す漢字・表記揺れをひらがなへ
+            const replacements = [
+                [/今は昔/g, "いまはむかし"],
+                [/竹取の翁/g, "たけとりのおきな"],
+                [/竹取/g, "たけとり"],
+                [/翁/g, "おきな"],
+                [/野山/g, "のやま"],
+                [/竹/g, "たけ"],
+                [/取り/g, "とり"],
+                [/よろづのことに/g, "よろづのことにつかい"],
+                [/よろずのことに/g, "よろづのことにつかい"],
+                [/使ひけり/g, "つかいいけり"],
+                [/使いけり/g, "つかいいけり"],
+                [/使ひ/g, "つかい"],
+                [/使い/g, "つかい"],
+                [/名をば/g, "なをば"],
+                [/名/g, "な"],
+                [/さぬきのみやつこ/g, "さぬきのみやつこ"],
+                [/讃岐の造/g, "さぬきのみやつこ"],
+                [/造/g, "みやつこ"],
+                [/いひける/g, "いいける"],
+                [/言ひける/g, "いいける"],
+                [/言いける/g, "いいける"],
+                [/いふ/g, "いう"],
+                [/言ふ/g, "いう"],
+                [/言う/g, "いう"],
+                [/中/g, "なか"],
+                [/光る/g, "ひかる"],
+                [/光りたり/g, "ひかりたり"],
+                [/光り/g, "ひかり"],
+                [/一すぢ/g, "ひとすじ"],
+                [/ひとすじ/g, "ひとすじ"],
+                [/一筋/g, "ひとすじ"],
+                [/寄りて/g, "よりて"],
+                [/見るに/g, "みるに"],
+                [/見れば/g, "みれば"],
+                [/見る/g, "みる"],
+                [/筒/g, "つつ"],
+                [/三寸/g, "さんずん"],
+                [/3寸/g, "さんずん"],
+                [/人/g, "ひと"],
+                [/ゐたり/g, "いたり"],
+                [/居たり/g, "いたり"],
+                [/うつくしうて/g, "うつくしゅうて"],
+                [/美しくうて/g, "うつくしゅうて"]
+            ];
+
+            for (const [regex, target] of replacements) {
+                s = s.replace(regex, target);
+            }
+
+            // 句読点・括弧・空白除去
+            s = s.replace(/[、。・「」『』（）\(\)！？\s　,.!?]/g, "");
+
+            // 歴史的仮名遣い・発音揺れの統一
+            s = s
+                .replace(/ゐ/g, "い")
+                .replace(/ゑ/g, "え")
+                .replace(/を/g, "お")
+                .replace(/なむ/g, "なん")
+                .replace(/つかひ/g, "つかい")
+                .replace(/いひ/g, "いい")
+                .replace(/いふ/g, "いう")
+                .replace(/うつくしう/g, "うつくしゅう")
+                .replace(/ず/g, "す") // 「一すぢ」の濁点/清音揺れ吸収
+                .replace(/ー/g, "");
+
+            return s;
+        }
+
+        // ==========================================
+        // 5. 音声認識（Web Speech API）
+        // ==========================================
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const badge = document.getElementById('speechSupportBadge');
+            const warning = document.getElementById('unsupportedWarning');
+
+            if (!SpeechRecognition) {
+                if (badge) {
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> 音声認識 非対応`;
+                }
+                if (warning) warning.classList.remove('hidden');
+                const simPanel = document.getElementById('simPanel');
+                if (simPanel) simPanel.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const recognition = new SpeechRecognition();
+                recognition.lang = 'ja-JP';
+                recognition.interimResults = true;
+                recognition.continuous = true;
+
+                recognition.onstart = () => {
+                    state.isListening = true;
+                    updateMicUI();
+                    startTimer();
+                };
+
+                recognition.onresult = (event) => {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    const liveEl = document.getElementById('liveTranscript');
+                    if (liveEl && transcript.trim()) {
+                        liveEl.textContent = transcript;
+                    }
+                    processSpokenText(transcript);
+                };
+
+                recognition.onerror = (event) => {
+                    if (event.error === 'not-allowed') {
+                        showToast('マイクの使用が許可されていません。ブラウザ設定をご確認ください。');
+                        state.isListening = false;
+                        updateMicUI();
+                    }
+                };
+
+                recognition.onend = () => {
+                    if (state.isListening && !state.isCompleted) {
+                        try {
+                            recognition.start();
+                        } catch (_) {}
+                    } else {
+                        state.isListening = false;
+                        updateMicUI();
+                    }
+                };
+
+                state.recognition = recognition;
+            } catch (err) {
+                console.warn('SpeechRecognition init failed:', err);
+            }
+        }
+
+        function processSpokenText(rawText) {
+            if (state.isCompleted) return;
+
+            const normalizedSpoken = normalizeJapanese(rawText);
+            const debugEl = document.getElementById('normalizedDebug');
+            const confEl = document.getElementById('matchConfidenceLabel');
+
+            if (debugEl) {
+                debugEl.textContent = normalizedSpoken || '（照合対象文字なし）';
+            }
+            if (!normalizedSpoken) return;
+
+            const lines = getActiveLines();
+            let advancedLine = false;
+            let partialUpdated = false;
+            let latestRatio = 0;
+
+            while (state.matchedLineIndex < lines.length) {
+                const currentLine = lines[state.matchedLineIndex];
+                const targetReading = normalizeJapanese(currentLine.reading);
+                const evalRes = evaluateLineMatch(normalizedSpoken, targetReading);
+                latestRatio = evalRes.ratio;
+
+                if (evalRes.matched) {
+                    completeCurrentLine(currentLine, state.matchedLineIndex);
+                    advancedLine = true;
+                } else {
+                    if (evalRes.partialChars > state.matchedCharProgress) {
+                        state.matchedCharProgress = evalRes.partialChars;
+                        partialUpdated = true;
+                    }
+                    break;
+                }
+            }
+
+            if (confEl) {
+                const pct = Math.round(latestRatio * 100);
+                confEl.textContent = advancedLine ? '一致 ✓' : `照合度 ${pct}%`;
+            }
+
+            if (advancedLine || partialUpdated) {
+                renderLines();
+                updateProgress();
+
+                if (advancedLine) {
+                    const lastMatchedEl = document.querySelector(`[data-line-idx="${state.matchedLineIndex - 1}"]`);
+                    spawnCorrectEffects(lastMatchedEl);
+                }
+
+                if (state.matchedLineIndex >= lines.length) {
+                    handleCompletion();
+                }
+            }
+        }
+
+        function completeCurrentLine(lineObj, lineIdx) {
+            const elapsedLineSec = (Date.now() - state.lineStartTimeMs) / 1000;
+            // ヒント使用、または1行に12秒以上かかった場合は苦手マーク自動付与
+            if (state.usedHintOnCurrentLine || elapsedLineSec >= 12) {
+                markWeakLine(lineObj.id, true);
+            }
+
+            state.combo += 1;
+            updateSummaryStats();
+            playCorrectSound(state.combo);
+
+            state.matchedLineIndex = lineIdx + 1;
+            state.matchedCharProgress = 0;
+            state.hintedLineIndex = -1;
+            state.firstCharRevealed = false;
+            state.usedHintOnCurrentLine = false;
+            state.lineStartTimeMs = Date.now();
+        }
+
+        function markWeakLine(lineId, add) {
+            const idx = persistentData.weakLineIds.indexOf(lineId);
+            if (add && idx === -1) {
+                persistentData.weakLineIds.push(lineId);
+                savePersistentData();
+            } else if (!add && idx !== -1) {
+                persistentData.weakLineIds.splice(idx, 1);
+                savePersistentData();
+            }
+            updateSummaryStats();
+        }
+
+        function toggleWeakLine(lineId) {
+            const exists = persistentData.weakLineIds.includes(lineId);
+            markWeakLine(lineId, !exists);
+            renderLines();
+            showToast(exists ? `第${lineId}行の苦手マークを外しました` : `第${lineId}行を苦手マーク（🔖）に登録しました`);
+        }
+
+        // ==========================================
+        // 6. レンダリング・進捗・ヒント・TTS
+        // ==========================================
+        function renderLines() {
+            const container = document.getElementById('textContainer');
+            if (!container) return;
+            const lines = getActiveLines();
+            container.innerHTML = '';
+
+            if (state.verticalWriting) {
+                container.className = 'font-mincho text-xl sm:text-2xl leading-[2.2] tracking-wider text-[#2b2723] select-none overflow-x-auto pb-3 flex flex-row-reverse flex-wrap gap-4 sm:gap-6';
+                container.style.writingMode = 'vertical-rl';
+            } else {
+                container.className = 'space-y-2.5 sm:space-y-3 font-mincho text-xl sm:text-2xl md:text-[26px] leading-[2.2] sm:leading-[2.35] tracking-wider text-[#2b2723] select-none';
+                container.style.writingMode = 'horizontal-tb';
+            }
+
+            lines.forEach((line, idx) => {
+                const isMatched = idx < state.matchedLineIndex;
+                const isCurrent = idx === state.matchedLineIndex;
+                const isHinted = idx === state.hintedLineIndex;
+                const isWeak = persistentData.weakLineIds.includes(line.id);
+
+                const row = document.createElement('div');
+                row.dataset.lineIdx = String(idx);
+                row.className = 'flex items-start gap-2 sm:gap-3 rounded-xl px-2.5 py-1.5 transition-all duration-300 ';
+
+                if (isMatched) {
+                    row.className += 'matched-char text-[#2d5a42] font-bold bg-[#2d5a42]/8';
+                } else if (isCurrent) {
+                    row.className += 'bg-[#f3e5c0]/45 ring-1 ring-[#d4bc7d]/70';
+                }
+
+                // 行番号＆苦手栞ボタン
+                const leftMeta = document.createElement('div');
+                leftMeta.className = 'flex items-center gap-1.5 pt-2 shrink-0 select-none';
+
+                const lineNum = document.createElement('span');
+                lineNum.className = 'text-xs font-mono text-[#8c8172] w-5 text-right';
+                lineNum.textContent = `${line.id}.`;
+
+                const bmBtn = document.createElement('button');
+                bmBtn.type = 'button';
+                bmBtn.title = '苦手マーク（🔖）切替';
+                bmBtn.className = `text-xs px-1 py-0.5 rounded transition ${isWeak ? 'bg-amber-200/80 text-amber-900' : 'text-[#b5aba0] hover:text-[#785a18]'}`;
+                bmBtn.textContent = '🔖';
+                bmBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleWeakLine(line.id);
+                });
+
+                leftMeta.appendChild(lineNum);
+                leftMeta.appendChild(bmBtn);
+                row.appendChild(leftMeta);
+
+                // テキスト本体
+                const bodySpan = document.createElement('div');
+                bodySpan.className = 'flex-1 break-words';
+
+                const shouldHide = !isMatched && !isHinted && (
+                    state.mode === 'blind' ||
+                    (state.mode === 'cloze' && line.cloze)
+                );
+
+                if (shouldHide) {
+                    const hiddenBox = document.createElement('span');
+                    hiddenBox.className = 'inline-flex items-center justify-center px-3 py-0.5 rounded-lg bg-[#efe9dc] border-b-2 border-[#b89b5e] text-[#8c8172] text-sm sm:text-base tracking-wider';
+                    if (isCurrent && state.firstCharRevealed) {
+                        const firstChar = line.reading.charAt(0);
+                        hiddenBox.textContent = `最初の一文字：「${firstChar}…」`;
+                    } else if (isCurrent) {
+                        hiddenBox.textContent = '？ 声に出して暗唱しましょう';
+                    } else {
+                        hiddenBox.textContent = '・・・・・・';
+                    }
+                    bodySpan.appendChild(hiddenBox);
+                } else {
+                    if (isMatched && state.mode !== 'practice') {
+                        bodySpan.classList.add('char-revealed');
+                    }
+
+                    line.tokens.forEach(tok => {
+                        if (tok.guideOnly && !state.showFurigana) {
+                            return;
+                        }
+
+                        const tokEl = document.createElement('span');
+                        if (tok.guideOnly) {
+                            tokEl.className = 'pron-guide mx-0.5';
+                            tokEl.textContent = tok.t;
+                        } else if (tok.pron && state.showFurigana) {
+                            tokEl.className = 'inline-flex flex-col items-center align-bottom leading-none';
+                            const topGuide = document.createElement('span');
+                            topGuide.className = 'pron-guide mb-0.5';
+                            topGuide.textContent = tok.pron;
+                            const mainChar = document.createElement('span');
+                            mainChar.className = 'leading-[2.1]';
+                            mainChar.textContent = tok.t;
+                            tokEl.appendChild(topGuide);
+                            tokEl.appendChild(mainChar);
+                        } else if (tok.r && state.showFurigana) {
+                            const ruby = document.createElement('ruby');
+                            ruby.textContent = tok.t;
+                            const rt = document.createElement('rt');
+                            rt.textContent = tok.r;
+                            ruby.appendChild(rt);
+                            tokEl.appendChild(ruby);
+                        } else {
+                            tokEl.textContent = tok.t;
+                        }
+
+                        bodySpan.appendChild(tokEl);
+                    });
+
+                    // 部分一致ハイライト表示（現在行の途中まで合っている場合）
+                    if (isCurrent && state.matchedCharProgress > 0) {
+                        const badge = document.createElement('span');
+                        badge.className = 'ml-2 inline-block align-middle text-xs font-sans font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200';
+                        badge.textContent = `一致中 ${state.matchedCharProgress}文字`;
+                        bodySpan.appendChild(badge);
+                    }
+                }
+
+                row.appendChild(bodySpan);
+                container.appendChild(row);
+            });
+
+            const transEl = document.getElementById('translationText');
+            if (transEl) transEl.textContent = MODERN_TRANSLATION;
+        }
+
+        function updateProgress() {
+            const lines = getActiveLines();
+            const total = lines.length;
+            let fraction = state.matchedLineIndex;
+            const cur = lines[state.matchedLineIndex];
+            if (cur && state.matchedCharProgress > 0) {
+                const targetLen = Math.max(1, normalizeJapanese(cur.reading).length);
+                fraction += Math.min(0.85, state.matchedCharProgress / targetLen);
+            }
+            const pct = Math.min(100, Math.round((fraction / Math.max(1, total)) * 100));
+
+            const pctEl = document.getElementById('progressPercent');
+            const barEl = document.getElementById('progressBar');
+            const cntEl = document.getElementById('phraseCountLabel');
+
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (barEl) barEl.style.width = `${pct}%`;
+            if (cntEl) cntEl.textContent = `(${state.matchedLineIndex} / ${total} 行)`;
+        }
+
+        function updateSummaryStats() {
+            const comboEl = document.getElementById('comboDisplay');
+            const bestEl = document.getElementById('bestTimeDisplay');
+            const clearEl = document.getElementById('clearCountDisplay');
+            const weakEl = document.getElementById('weakCountDisplay');
+
+            if (comboEl) comboEl.textContent = `${state.combo} 連続`;
+            if (bestEl) bestEl.textContent = persistentData.bestTimeSec !== null ? formatTime(persistentData.bestTimeSec) : '--:--';
+            if (clearEl) clearEl.textContent = `${persistentData.clearCount} 回`;
+            if (weakEl) weakEl.textContent = `${persistentData.weakLineIds.length} 行`;
+        }
+
+        function updateMicUI() {
+            const btn = document.getElementById('micBtn');
+            const label = document.getElementById('micStatusLabel');
+            const icon = document.getElementById('micIcon');
+            if (!btn || !label || !icon) return;
+
+            if (state.isListening) {
+                btn.classList.remove('from-[#2d5a42]', 'to-[#1e3f2d]');
+                btn.classList.add('from-[#c53d43]', 'to-[#99292e]', 'mic-pulse');
+                label.textContent = '聞き取り中… 声に出して読んでください';
+                label.classList.remove('text-[#2d5a42]');
+                label.classList.add('text-[#c53d43]');
+                icon.setAttribute('data-lucide', 'mic-off');
+            } else {
+                btn.classList.add('from-[#2d5a42]', 'to-[#1e3f2d]');
+                btn.classList.remove('from-[#c53d43]', 'to-[#99292e]', 'mic-pulse');
+                label.textContent = 'ボタンを押して暗唱を開始（Spaceキーでも切替）';
+                label.classList.add('text-[#2d5a42]');
+                label.classList.remove('text-[#c53d43]');
+                icon.setAttribute('data-lucide', 'mic');
+            }
+            lucide.createIcons();
+        }
+
+        // ヒント機能群
+        function showHintBanner(text) {
+            const banner = document.getElementById('hintBanner');
+            if (!banner) return;
+            banner.textContent = text;
+            banner.classList.remove('hidden');
+        }
+
+        function triggerFirstCharHint() {
+            if (state.isCompleted) return;
+            const lines = getActiveLines();
+            const cur = lines[state.matchedLineIndex];
+            if (!cur) return;
+            state.usedHintOnCurrentLine = true;
+            state.firstCharRevealed = true;
+            const firstChar = cur.reading.charAt(0);
+            showHintBanner(`【一文字ヒント】第${cur.id}行の最初の音は「${firstChar}」から始まります。`);
+            renderLines();
+        }
+
+        function triggerWhisperHint() {
+            if (state.isCompleted) return;
+            const lines = getActiveLines();
+            const cur = lines[state.matchedLineIndex];
+            if (!cur) return;
+            state.usedHintOnCurrentLine = true;
+            showHintBanner(`【ささやきヒント】「${cur.reading}」`);
+
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(cur.reading);
+                    utter.lang = 'ja-JP';
+                    utter.rate = 0.85;
+                    utter.volume = 0.55;
+                    window.speechSynthesis.speak(utter);
+                } catch (_) {}
+            }
+        }
+
+        function triggerPeekHint() {
+            if (state.isCompleted) return;
+            const lines = getActiveLines();
+            const cur = lines[state.matchedLineIndex];
+            if (!cur) return;
+            state.usedHintOnCurrentLine = true;
+            state.hintedLineIndex = state.matchedLineIndex;
+            showHintBanner(`【チラ見表示】第${cur.id}行の原文を表示しました（読み：${cur.reading}）。`);
+            renderLines();
+        }
+
+        // ==========================================
+        // 7. タイマー・お手本読み上げ・達成・リセット
+        // ==========================================
+        function startTimer() {
+            if (state.timerInterval) return;
+            state.timerInterval = setInterval(() => {
+                state.timerSeconds++;
+                const el = document.getElementById('timerDisplay');
+                if (el) el.textContent = formatTime(state.timerSeconds);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+        }
+
+        function stopAutoDemo() {
+            if (state.demoTimer) {
+                clearInterval(state.demoTimer);
+                state.demoTimer = null;
+            }
+        }
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function speakSample() {
+            if (!('speechSynthesis' in window)) {
+                showToast('お使いのブラウザは音声読み上げに対応していません。');
+                return;
+            }
+            if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                const txtEl = document.getElementById('ttsBtnText');
+                if (txtEl) txtEl.textContent = 'お手本を聴く';
+                return;
+            }
+
+            const lines = getActiveLines();
+            const speakText = lines.map(l => l.reading).join('、');
+            const utter = new SpeechSynthesisUtterance(speakText);
+            utter.lang = 'ja-JP';
+            utter.rate = parseFloat(document.getElementById('ttsRate')?.value || '0.95');
+
+            const txtEl = document.getElementById('ttsBtnText');
+            utter.onstart = () => { if (txtEl) txtEl.textContent = '読み上げ停止'; };
+            utter.onend = () => { if (txtEl) txtEl.textContent = 'お手本を聴く'; };
+            utter.onerror = () => { if (txtEl) txtEl.textContent = 'お手本を聴く'; };
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        function handleCompletion() {
+            state.isCompleted = true;
+            stopTimer();
+            stopAutoDemo();
+
+            if (state.isListening && state.recognition) {
+                state.isListening = false;
+                try { state.recognition.stop(); } catch (_) {}
+                updateMicUI();
+            }
+
+            playCompletionFanfare();
+
+            persistentData.clearCount += 1;
+            if (persistentData.bestTimeSec === null || state.timerSeconds < persistentData.bestTimeSec) {
+                persistentData.bestTimeSec = state.timerSeconds;
+            }
+            savePersistentData();
+            updateSummaryStats();
+
+            const modeLabels = {
+                practice: '練習・全文モード',
+                cloze: '虫食い暗唱モード',
+                blind: '完全暗唱モード'
+            };
+            const scopeLabels = {
+                all: '《令和七年度暗唱⑤》全文（1〜12行）',
+                firstHalf: '前半（1〜6行）',
+                secondHalf: '後半（7〜12行）',
+                weak: '苦手文節集中練習（🔖）'
+            };
+
+            const scopeNameEl = document.getElementById('completionScopeName');
+            const finalTimeEl = document.getElementById('finalTime');
+            const finalModeEl = document.getElementById('finalMode');
+
+            if (scopeNameEl) scopeNameEl.textContent = scopeLabels[state.scope] || '';
+            if (finalTimeEl) finalTimeEl.textContent = formatTime(state.timerSeconds);
+            if (finalModeEl) finalModeEl.textContent = modeLabels[state.mode] || '';
+
+            const modal = document.getElementById('completionModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function resetProgress() {
+            stopTimer();
+            stopAutoDemo();
+            try { window.speechSynthesis?.cancel(); } catch (_) {}
+
+            const ttsText = document.getElementById('ttsBtnText');
+            if (ttsText) ttsText.textContent = 'お手本を聴く';
+
+            state.matchedLineIndex = 0;
+            state.matchedCharProgress = 0;
+            state.hintedLineIndex = -1;
+            state.firstCharRevealed = false;
+            state.usedHintOnCurrentLine = false;
+            state.lineStartTimeMs = Date.now();
+            state.combo = 0;
+            state.timerSeconds = 0;
+            state.isCompleted = false;
+
+            const timerEl = document.getElementById('timerDisplay');
+            const liveEl = document.getElementById('liveTranscript');
+            const debugEl = document.getElementById('normalizedDebug');
+            const hintBanner = document.getElementById('hintBanner');
+
+            if (timerEl) timerEl.textContent = '00:00';
+            if (liveEl) liveEl.innerHTML = '<span class="text-[#9e9486] text-xs italic">ここに認識された言葉が表示されます…</span>';
+            if (debugEl) debugEl.textContent = '';
+            if (hintBanner) {
+                hintBanner.textContent = '';
+                hintBanner.classList.add('hidden');
+            }
+
+            updateSummaryStats();
+            renderLines();
+            updateProgress();
+        }
+
+        function toggleHelpModal(show) {
+            const modal = document.getElementById('helpModal');
+            if (!modal) return;
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#2b2723] text-[#f6f3eb] px-5 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium border border-[#b89b5e] transition-opacity duration-300';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // ==========================================
+        // 8. イベント登録 & キーボードショートカット
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initSpeechRecognition();
+
+            const soundSelect = document.getElementById('soundStyleSelect');
+            if (soundSelect) {
+                soundSelect.value = state.soundStyle;
+                soundSelect.addEventListener('change', (e) => {
+                    state.soundStyle = e.target.value;
+                    savePersistentData();
+                });
+            }
+
+            updateSummaryStats();
+            renderLines();
+            updateProgress();
+
+            // 試聴ボタン
+            document.getElementById('previewSoundBtn')?.addEventListener('click', () => {
+                if (state.soundStyle === 'mute') {
+                    showToast('現在ミュート設定です。和風琴・鈴またはピンポン音を選択してください。');
+                    return;
+                }
+                playCorrectSound(3);
+            });
+
+            // ヘルプモーダル
+            document.getElementById('openHelpBtn')?.addEventListener('click', () => toggleHelpModal(true));
+            document.getElementById('closeHelpBtn')?.addEventListener('click', () => toggleHelpModal(false));
+            document.getElementById('startFromHelpBtn')?.addEventListener('click', () => toggleHelpModal(false));
+
+            // 練習範囲選択
+            document.getElementById('scopeSelect')?.addEventListener('change', (e) => {
+                state.scope = e.target.value;
+                if (state.scope === 'weak' && persistentData.weakLineIds.length === 0) {
+                    showToast('苦手マーク（🔖）がまだないため、全文（1〜12行）を表示します。');
+                }
+                resetProgress();
+            });
+
+            // 難易度モード切替
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.mode-btn').forEach(b => {
+                        b.classList.remove('bg-[#2d5a42]', 'text-white', 'shadow-sm');
+                        b.classList.add('text-[#5a5146]', 'hover:bg-white/60');
+                    });
+                    btn.classList.add('bg-[#2d5a42]', 'text-white', 'shadow-sm');
+                    btn.classList.remove('text-[#5a5146]', 'hover:bg-white/60');
+
+                    state.mode = btn.dataset.mode || 'practice';
+                    const badgeLabels = {
+                        practice: '練習・全文モード',
+                        cloze: '虫食い暗唱モード',
+                        blind: '完全暗唱モード'
+                    };
+                    const modeBadge = document.getElementById('modeBadge');
+                    if (modeBadge) modeBadge.textContent = badgeLabels[state.mode];
+                    resetProgress();
+                });
+            });
+
+            // マイク開始／停止
+            document.getElementById('micBtn')?.addEventListener('click', () => {
+                ensureAudioContext();
+                if (!state.recognition) {
+                    showToast('音声認識が利用できない環境です。シミュレーション入力をお試しください。');
+                    document.getElementById('simPanel')?.classList.remove('hidden');
+                    return;
+                }
+                if (state.isListening) {
+                    state.isListening = false;
+                    try { state.recognition.stop(); } catch (_) {}
+                    updateMicUI();
+                } else {
+                    if (state.isCompleted) resetProgress();
+                    try {
+                        state.recognition.start();
+                    } catch (err) {
+                        console.warn(err);
+                    }
+                }
+            });
+
+            // ツールバー操作
+            document.getElementById('ttsBtn')?.addEventListener('click', speakSample);
+
+            document.getElementById('toggleFuriganaBtn')?.addEventListener('click', (e) => {
+                state.showFurigana = !state.showFurigana;
+                const btn = e.currentTarget;
+                if (state.showFurigana) {
+                    btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#2d5a42]/10 text-[#2d5a42] border border-[#2d5a42]/30 text-xs font-bold transition';
+                    btn.querySelector('span').textContent = 'ふりがな ON';
+                } else {
+                    btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f4efe4] text-[#5a5146] border border-[#dfd6c3] text-xs font-bold hover:bg-[#e8dfc9] transition';
+                    btn.querySelector('span').textContent = 'ふりがな OFF';
+                }
+                renderLines();
+            });
+
+            document.getElementById('toggleWritingDirBtn')?.addEventListener('click', (e) => {
+                state.verticalWriting = !state.verticalWriting;
+                const btn = e.currentTarget;
+                btn.querySelector('span').textContent = state.verticalWriting ? '縦書き' : '横書き';
+                renderLines();
+            });
+
+            document.getElementById('toggleTranslationBtn')?.addEventListener('click', (e) => {
+                state.showTranslation = !state.showTranslation;
+                const box = document.getElementById('translationBox');
+                const btn = e.currentTarget;
+                if (state.showTranslation) {
+                    box?.classList.remove('hidden');
+                    btn.classList.add('bg-[#2d5a42]/10', 'text-[#2d5a42]', 'border-[#2d5a42]/30');
+                } else {
+                    box?.classList.add('hidden');
+                    btn.classList.remove('bg-[#2d5a42]/10', 'text-[#2d5a42]', 'border-[#2d5a42]/30');
+                }
+            });
+
+            document.getElementById('resetBtn')?.addEventListener('click', resetProgress);
+
+            // ヒントボタン
+            document.getElementById('firstCharHintBtn')?.addEventListener('click', triggerFirstCharHint);
+            document.getElementById('whisperHintBtn')?.addEventListener('click', triggerWhisperHint);
+            document.getElementById('peekHintBtn')?.addEventListener('click', triggerPeekHint);
+
+            // 祝福モーダル
+            document.getElementById('closeModalBtn')?.addEventListener('click', () => {
+                const modal = document.getElementById('completionModal');
+                modal?.classList.add('hidden');
+                modal?.classList.remove('flex');
+            });
+
+            document.getElementById('nextLevelBtn')?.addEventListener('click', () => {
+                const modal = document.getElementById('completionModal');
+                modal?.classList.add('hidden');
+                modal?.classList.remove('flex');
+
+                const order = ['practice', 'cloze', 'blind'];
+                const nextMode = order[(order.indexOf(state.mode) + 1) % order.length];
+                document.querySelector(`.mode-btn[data-mode="${nextMode}"]`)?.click();
+            });
+
+            // シミュレーション＆自動デモ
+            document.getElementById('toggleSimBtn')?.addEventListener('click', () => {
+                document.getElementById('simPanel')?.classList.toggle('hidden');
+            });
+
+            document.getElementById('simSendBtn')?.addEventListener('click', () => {
+                ensureAudioContext();
+                const input = document.getElementById('simInput');
+                if (!input || !input.value.trim()) return;
+                if (state.isCompleted) resetProgress();
+                startTimer();
+                const liveEl = document.getElementById('liveTranscript');
+                if (liveEl) liveEl.textContent = input.value;
+                processSpokenText(input.value);
+                input.value = '';
+            });
+
+            document.getElementById('simInput')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('simSendBtn')?.click();
+                }
+            });
+
+            document.getElementById('simNextPhraseBtn')?.addEventListener('click', () => {
+                ensureAudioContext();
+                if (state.isCompleted) resetProgress();
+                startTimer();
+                const lines = getActiveLines();
+                if (state.matchedLineIndex < lines.length) {
+                    const phrase = lines[state.matchedLineIndex];
+                    const liveEl = document.getElementById('liveTranscript');
+                    if (liveEl) liveEl.textContent = phrase.reading;
+                    processSpokenText(phrase.reading);
+                }
+            });
+
+            document.getElementById('autoDemoBtn')?.addEventListener('click', () => {
+                ensureAudioContext();
+                if (state.demoTimer) {
+                    stopAutoDemo();
+                    showToast('自動デモ再生を停止しました');
+                    return;
+                }
+                resetProgress();
+                startTimer();
+                showToast('自動デモ再生を開始しました');
+
+                state.demoTimer = setInterval(() => {
+                    const lines = getActiveLines();
+                    if (state.isCompleted || state.matchedLineIndex >= lines.length) {
+                        stopAutoDemo();
+                        return;
+                    }
+                    const current = lines[state.matchedLineIndex];
+                    const liveEl = document.getElementById('liveTranscript');
+                    if (liveEl) liveEl.textContent = current.reading;
+                    processSpokenText(current.reading);
+                }, 950);
+            });
+
+            // グローバルキーボードショートカット（Space: マイク切替, H: チラ見ヒント, R: やり直し）
+            document.addEventListener('keydown', (e) => {
+                const activeTag = document.activeElement?.tagName?.toLowerCase();
+                const isTyping = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
+                if (isTyping) return;
+
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    document.getElementById('micBtn')?.click();
+                } else if (e.key === 'h' || e.key === 'H') {
+                    e.preventDefault();
+                    triggerPeekHint();
+                } else if (e.key === 'r' || e.key === 'R') {
+                    e.preventDefault();
+                    resetProgress();
+                    showToast('最初からやり直しました');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
