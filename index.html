@@ -874,10 +874,18 @@
 
                 <!-- 1. 今誰がどこを読んでいるか（リアルタイム状況） -->
                 <div class="space-y-2">
-                    <h4 class="text-sm font-bold text-[#1e3528] flex items-center gap-1.5">
-                        <i data-lucide="radio" class="w-4 h-4 text-rose-600"></i>
-                        リアルタイム受講状況（今・誰が・どこを読んでいるか）
-                    </h4>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-[#1e3528] flex items-center gap-1.5">
+                            <i data-lucide="radio" class="w-4 h-4 text-rose-600"></i>
+                            リアルタイム受講状況（今・誰が・どこを読んでいるか）
+                        </h4>
+                        <span id="adminSyncDiagnosticBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f4efe4] border border-[#cbbda3] text-[#4a433b]">
+                            接続状態を確認中…
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-[#6e655b]">
+                        ※別端末から管理画面にリアルタイム表示させるには、同じ「Supabase URL・Key」または「他端末接続用URL」からアクセスしてください（同一端末の別タブ間は即時同期されます）。
+                    </p>
                     <div id="adminLiveReadersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                         <!-- JSで描画 -->
                     </div>
@@ -1673,26 +1681,41 @@
             const reg = getLocalCloudRegistry();
             let usersList = Object.values(reg.users);
             let logsList = [...reg.logs];
+            let remoteSuccess = false;
 
             if (hasSupabaseConfigured()) {
                 try {
                     const remoteUsers = await supabaseFetch('taketori_users?select=*');
                     if (Array.isArray(remoteUsers)) {
-                        usersList = remoteUsers.map(u => ({
-                            username: u.username,
-                            pin: u.pin || '',
-                            blocked: Boolean(u.blocked),
-                            bestTimeSec: u.best_time_sec ?? null,
-                            clearCount: u.clear_count ?? 0,
-                            currentLine: u.current_line ?? 1,
-                            currentScope: u.current_scope || 'all',
-                            currentMode: u.current_mode || 'practice',
-                            isCompleted: Boolean(u.is_completed),
-                            lastActiveAt: u.last_active_at || null
-                        }));
+                        remoteSuccess = true;
+                        const mergedByName = {};
+                        usersList.forEach(u => {
+                            mergedByName[u.username] = { ...u };
+                        });
+                        remoteUsers.forEach(u => {
+                            const localU = mergedByName[u.username];
+                            const remoteTime = u.last_active_at ? new Date(u.last_active_at).getTime() : 0;
+                            const localTime = localU?.lastActiveAt ? new Date(localU.lastActiveAt).getTime() : 0;
+                            if (!localU || remoteTime >= localTime) {
+                                mergedByName[u.username] = {
+                                    username: u.username,
+                                    pin: u.pin || localU?.pin || '',
+                                    blocked: Boolean(u.blocked),
+                                    bestTimeSec: u.best_time_sec ?? localU?.bestTimeSec ?? null,
+                                    clearCount: u.clear_count ?? localU?.clearCount ?? 0,
+                                    currentLine: u.current_line ?? localU?.currentLine ?? 1,
+                                    currentScope: u.current_scope || localU?.currentScope || 'all',
+                                    currentMode: u.current_mode || localU?.currentMode || 'practice',
+                                    isCompleted: Boolean(u.is_completed),
+                                    lastActiveAt: u.last_active_at || localU?.lastActiveAt || null
+                                };
+                            }
+                        });
+                        usersList = Object.values(mergedByName);
                     }
                     const remoteLogs = await supabaseFetch('taketori_logs?select=*&order=finished_at.desc&limit=80');
                     if (Array.isArray(remoteLogs)) {
+                        remoteSuccess = true;
                         logsList = remoteLogs.map(l => ({
                             id: l.id,
                             username: l.username,
@@ -1706,6 +1729,20 @@
                     }
                 } catch (err) {
                     console.warn('Supabase fetch fallback:', err.message);
+                }
+            }
+
+            const diagBadge = document.getElementById('adminSyncDiagnosticBadge');
+            if (diagBadge) {
+                if (!hasSupabaseConfigured()) {
+                    diagBadge.textContent = 'ローカル端末モード（他端末同期はURL/Supabase設定が必要）';
+                    diagBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-bold';
+                } else if (remoteSuccess) {
+                    diagBadge.textContent = `Supabase他端末同期OK（${usersList.length}名取得）`;
+                    diagBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold';
+                } else {
+                    diagBadge.textContent = 'Supabase接続エラー（テーブル未作成・URL/Keyを確認）';
+                    diagBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-900 font-bold';
                 }
             }
 
@@ -2930,7 +2967,7 @@
                     return;
                 }
                 const baseHref = window.location.href.split('#')[0].split('?')[0];
-                const shareLink = `${baseHref}#sync?sb_url=${encodeURIComponent(sUrl)}&sb_key=${encodeURIComponent(sKey)}`;
+                const shareLink = `${baseHref}?sb_url=${encodeURIComponent(sUrl)}&sb_key=${encodeURIComponent(sKey)}#sync`;
                 const tempInput = document.createElement('input');
                 tempInput.value = shareLink;
                 document.body.appendChild(tempInput);
@@ -3004,9 +3041,13 @@
                 state.adminUnlocked = true;
                 document.getElementById('adminAuthGate')?.classList.add('hidden');
                 document.getElementById('adminDashboardContent')?.classList.remove('hidden');
+                await syncUserProgressToCloud();
                 await renderAdminDashboard();
                 if (!state.adminRefreshInterval) {
-                    state.adminRefreshInterval = setInterval(renderAdminDashboard, 3000);
+                    state.adminRefreshInterval = setInterval(async () => {
+                        await syncUserProgressToCloud();
+                        await renderAdminDashboard();
+                    }, 3000);
                 }
             });
             document.getElementById('adminResetRankingBtn')?.addEventListener('click', async () => {
