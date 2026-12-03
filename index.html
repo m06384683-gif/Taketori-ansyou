@@ -1681,16 +1681,19 @@
 
         async function pushUserToSupabase(record) {
             if (!state.supabaseUrl || !state.supabaseKey) return;
-            await supabaseRequest('taketori_users?on_conflict=name', 'POST', [{
+            const payload = {
                 name: record.name,
                 pass: record.pass,
                 blocked: !!record.blocked,
                 current_scope: record.currentScope,
                 current_line: record.currentLineLabel,
                 best_time: record.bestTime,
-                completions_count: record.completionsCount,
-                updated_at: new Date().toISOString()
-            }]);
+                completions_count: record.completionsCount
+            };
+            const res = await supabaseRequest('taketori_users?on_conflict=name', 'POST', [payload]);
+            if (!res.ok && String(res.error || '').includes('updated_at')) {
+                await supabaseRequest('taketori_users?on_conflict=name', 'POST', [payload]);
+            }
         }
 
         async function pushLogToSupabase(userName, actionText) {
@@ -1698,8 +1701,7 @@
             await supabaseRequest('taketori_logs', 'POST', [{
                 user_name: userName,
                 action_text: actionText,
-                scope_name: state.scope,
-                created_at: new Date().toISOString()
+                scope_name: state.scope
             }]);
         }
 
@@ -1712,13 +1714,14 @@
                 return;
             }
 
-            const usersRes = await supabaseRequest('taketori_users?select=*&order=updated_at.desc', 'GET');
+            // 既存テーブルの列構成に左右されないよう、order指定なしの単純な select=* を使用
+            const usersRes = await supabaseRequest('taketori_users?select=*', 'GET');
             if (!usersRes.ok) {
                 const detail = usersRes.status
                     ? `HTTP ${usersRes.status}（${usersRes.error}）`
                     : usersRes.error;
                 if (statusBox) {
-                    statusBox.innerHTML = `<span class="text-[#b53720] font-bold">Supabase接続エラー：${escapeHtml(detail)}</span><br><span class="text-[11px]">※テーブル未作成の場合は「テーブル作成SQLをコピー」を実行してください。ローカル共有は継続中です。</span>`;
+                    statusBox.innerHTML = `<span class="text-[#b53720] font-bold">Supabase接続エラー：${escapeHtml(detail)}</span><br><span class="text-[11px]">※テーブル未作成や列不足の場合は「テーブル作成SQLをコピー」を実行してください。ローカル共有は継続中です。</span>`;
                 }
                 if (showFeedback) {
                     showToast(`Supabase接続エラー：${detail}`, '⚠️', true);
@@ -1732,7 +1735,9 @@
 
             localUsers.forEach(u => mergedMap.set(u.name, u));
             remoteUsers.forEach(ru => {
+                if (!ru || !ru.name) return;
                 const existing = mergedMap.get(ru.name) || {};
+                const tsRaw = ru.updated_at || ru.created_at || null;
                 mergedMap.set(ru.name, {
                     name: ru.name,
                     pass: ru.pass || existing.pass || "",
@@ -1741,7 +1746,7 @@
                     currentLineLabel: ru.current_line || existing.currentLineLabel || "待機中",
                     bestTime: ru.best_time ?? existing.bestTime ?? null,
                     completionsCount: ru.completions_count ?? existing.completionsCount ?? 0,
-                    updatedAt: ru.updated_at ? new Date(ru.updated_at).toLocaleTimeString('ja-JP') : existing.updatedAt || ""
+                    updatedAt: tsRaw ? new Date(tsRaw).toLocaleTimeString('ja-JP') : existing.updatedAt || "同期済"
                 });
             });
 
@@ -1759,15 +1764,22 @@
                 }
             }
 
-            const logsRes = await supabaseRequest('taketori_logs?select=*&order=created_at.desc&limit=80', 'GET');
+            const logsRes = await supabaseRequest('taketori_logs?select=*', 'GET');
             if (logsRes.ok && Array.isArray(logsRes.data)) {
-                const formattedLogs = logsRes.data.map(l => ({
-                    id: l.id || Math.random().toString(36).slice(2),
-                    user: l.user_name || "不明",
-                    action: l.action_text || "",
-                    scope: l.scope_name || "",
-                    time: l.created_at ? new Date(l.created_at).toLocaleString('ja-JP') : ""
-                }));
+                const formattedLogs = logsRes.data
+                    .map(l => {
+                        const tVal = l.created_at || l.updated_at || null;
+                        return {
+                            id: l.id || Math.random().toString(36).slice(2),
+                            user: l.user_name || "不明",
+                            action: l.action_text || "",
+                            scope: l.scope_name || "",
+                            time: tVal ? new Date(tVal).toLocaleString('ja-JP') : "",
+                            _sortTs: tVal ? new Date(tVal).getTime() : 0
+                        };
+                    })
+                    .sort((a, b) => b._sortTs - a._sortTs)
+                    .slice(0, 80);
                 saveJsonStorage(STORAGE_KEYS.logs, formattedLogs);
             }
 
@@ -3034,6 +3046,14 @@
   completions_count integer default 0,
   updated_at timestamptz default now()
 );
+alter table public.taketori_users add column if not exists pass text default '';
+alter table public.taketori_users add column if not exists blocked boolean default false;
+alter table public.taketori_users add column if not exists current_scope text default 'all_bundle';
+alter table public.taketori_users add column if not exists current_line text default '';
+alter table public.taketori_users add column if not exists best_time double precision;
+alter table public.taketori_users add column if not exists completions_count integer default 0;
+alter table public.taketori_users add column if not exists updated_at timestamptz default now();
+
 create table if not exists public.taketori_logs (
   id bigserial primary key,
   user_name text,
@@ -3041,8 +3061,15 @@ create table if not exists public.taketori_logs (
   scope_name text,
   created_at timestamptz default now()
 );
+alter table public.taketori_logs add column if not exists user_name text;
+alter table public.taketori_logs add column if not exists action_text text;
+alter table public.taketori_logs add column if not exists scope_name text;
+alter table public.taketori_logs add column if not exists created_at timestamptz default now();
+
 alter table public.taketori_users enable row level security;
 alter table public.taketori_logs enable row level security;
+drop policy if exists "allow_all_users" on public.taketori_users;
+drop policy if exists "allow_all_logs" on public.taketori_logs;
 create policy "allow_all_users" on public.taketori_users for all using (true) with check (true);
 create policy "allow_all_logs" on public.taketori_logs for all using (true) with check (true);
 notify pgrst, 'reload schema';`;
@@ -3052,7 +3079,7 @@ notify pgrst, 'reload schema';`;
                 ta.select();
                 document.execCommand('copy');
                 document.body.removeChild(ta);
-                showToast("Supabase用テーブル作成SQLをコピーしました", "📋");
+                showToast("Supabase用テーブル・列補完SQLをコピーしました", "📋");
             });
 
             // Tutorial events
